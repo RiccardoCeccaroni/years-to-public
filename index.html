@@ -121,12 +121,15 @@ p{color:var(--soft);text-wrap:pretty}
 /* Line chart by IPO year */
 .years{padding-block:0 clamp(40px,6vw,80px)}
 .years .lead,.sectors .lead{margin-top:12px;max-width:46em}
-.readout{display:flex;flex-wrap:wrap;gap:4px 30px;align-items:baseline;margin-top:24px;font-size:17px;min-height:34px}
-.readout>b{font-size:24px;font-weight:600;letter-spacing:-.02em;min-width:2.6em}
+.readout{display:flex;flex-wrap:wrap;gap:4px 30px;align-items:baseline;margin-top:14px;font-size:17px;min-height:34px}
+.readout>b{font-size:20px;font-weight:600;letter-spacing:-.01em;min-width:6.6em}
 .readout span{display:flex;align-items:center;gap:8px}
 .key{flex:none;width:14px;height:14px;background:var(--c);border-radius:50%}
 .key.cn{border-radius:2px;transform:rotate(45deg) scale(.86)}
 .key.jp{border-radius:3px}
+.ctitle{margin:30px 0 0;font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.csub{margin:2px 0 0;font-size:16px;color:var(--soft)}
+.hint{margin:14px 0 0;font-size:15px;color:var(--soft)}
 .chart{margin-top:6px;touch-action:pan-y}
 .chart svg{display:block;width:100%;overflow:visible;font-size:14px}
 .chart text{fill:var(--soft)}
@@ -201,6 +204,7 @@ button.srow:hover{background:#f3f7fd}
   .scrub .play{margin-bottom:4px}
   .shares strong{font-variant-numeric:proportional-nums;font-size:36px}
   .shares p{font-size:14px}
+  .readout{display:grid;grid-template-columns:1fr;gap:2px}
   .eras{grid-template-columns:repeat(3,1fr);gap:26px 10px}
   .eras b{font-size:16px}
   .eras span{font-size:14px;line-height:1.3}
@@ -254,8 +258,11 @@ button.srow:hover{background:#f3f7fd}
 <section class="wrap years" aria-labelledby="h-years">
   <h2 id="h-years"></h2>
   <p class="lead" id="yLead"></p>
+  <h3 class="ctitle" id="cTitle">Years from founding to IPO</h3>
+  <p class="csub">The typical (median) company, by the year of its IPO</p>
   <div class="readout" id="readout" aria-live="off"></div>
   <div class="chart" id="chart"></div>
+  <p class="hint">Move the dot to choose the year of the IPO</p>
   <div class="scrub">
     <button type="button" class="play" id="yPlay" aria-label="Play the IPO years"></button>
     <div class="track"><input type="range" id="y" min="1975" max="2026" step="1" value="2023" aria-label="IPO year"></div>
@@ -272,6 +279,8 @@ button.srow:hover{background:#f3f7fd}
   <div class="wrap">
     <h2 id="h-time">US technology companies now wait longer</h2>
     <p class="lead">A typical US technology company waited 8 years in 2001–09 and 12 since 2020. The total hides this, because healthcare companies go public young, after 7 years. With healthcare the US wait stays at 10 years. Without it, it goes from 11 to 12 to 13, but the sector of many older companies is unknown, so this last change is only a hint.</p>
+    <h3 class="ctitle">US: years from founding to IPO</h3>
+    <p class="csub">The typical (median) company, by the year of its IPO. One layer is one year.</p>
     <div class="keys" aria-hidden="true"><span><i></i>Typical wait, all US companies analyzed</span><span><i class="top"></i>Years added when healthcare is left out</span></div>
     <ul class="eras" id="eras"></ul>
   </div>
@@ -391,7 +400,7 @@ ERAS.forEach(([name, all, without]) => {
     flatStack(COUNTRIES[0], without, 13, 8.5, i => i < all
       ? {top:'#a5d6fd', side:'#4c9ff0', opacity:.86}
       : {top:'#5560e6', side:'#22269c', opacity:.92}),
-    el('b', '', name), el('span', '', `All companies: ${all}`), el('span', 'w', `Without healthcare: ${without}`));
+    el('b', '', name), el('span', '', `All companies: ${all} years`), el('span', 'w', `Without healthcare: ${without}`));
   $('eras').append(li);
 });
 
@@ -422,7 +431,7 @@ function show() { // everything that depends on the years after founding
   COUNTRIES.forEach(c => {
     c.num.textContent = c.cell ? c.cell.share[n] : '–'; c.unit.hidden = !c.cell;
     c.fill.style.width = (c.cell ? c.cell.share[n] : 0) + '%';
-    c.count.textContent = c.cell ? `of ${fmt(c.cell.n)} analyzed` : 'Fewer than 20 companies';
+    c.count.textContent = c.cell ? `already public, of ${fmt(c.cell.n)} analyzed` : 'Fewer than 20 companies';
     if (c.tagText) c.tagText.textContent = c.wait ? c.wait + (c.wait === 1 ? ' year' : ' years') : 'Too few';
   });
   const note = $('note'); note.textContent = '';
@@ -503,23 +512,25 @@ function detail() {
 let plot = null;
 const at = (c, y) => (DATA.yearly[c.id + '.' + sector][y - c.start]) || null;
 function lines() {
-  const host = $('chart'), W = host.clientWidth || 900, narrow = W < 640, H = narrow ? 300 : 380, L = narrow ? 24 : 57, R = narrow ? 78 : 92, T = 14, B = 30;
+  const host = $('chart'), W = host.clientWidth || 900, narrow = W < 640, H = narrow ? 330 : 410, L = narrow ? 24 : 57, R = narrow ? 78 : 92, T = 32, B = 50;
   $('h-years').textContent = sector === 0 ? 'Japan’s newcomers got younger, America’s slightly older' : `${DATA.filters[sector]}: younger or older over time?`;
   $('yLead').textContent = (sector === 0 ? 'In the 1980s a typical Japanese company was over 30 at its IPO; now it is about 15. The US went from 7 or 8 to about 10. ' : 'A gap means fewer than 20 companies. ')
-    + `Each point covers ${sector > 1 ? 'five' : 'three'} years of IPOs, centred on that year. ` + 'China’s dashed line cannot be trusted: before 2001 many founding dates are re-registrations of older firms.';
+    + `Each point covers ${sector > 1 ? 'five' : 'three'} years of IPOs, centred on that year. ` + 'China’s line is dashed before 2001 because many founding dates then are re-registrations of older firms.';
   let max = 10; COUNTRIES.forEach(c => DATA.yearly[c.id + '.' + sector].forEach(v => { if (v) max = Math.max(max, v[0]); })); max = Math.ceil(max / 10) * 10;
   const X = y => L + (y - 1975) / 51 * (W - L - R), Y = v => T + (1 - v / max) * (H - T - B);
   const s = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':'Typical wait in years for each IPO year from 1975 to 2026, one line per country. Move the dot below to read the values.'});
   const text = (x, y, t, more = {}) => { const e = svgEl('text', {x, y, ...more}); e.textContent = t; s.append(e); return e; };
-  if (from !== 0 || to !== 10) s.append(svgEl('rect', {x:X(DATA.edges[from]), y:T, width:X(DATA.edges[to] - 1) - X(DATA.edges[from]), height:H - T - B, fill:'#eef4fd'}));
   for (let v = 0; v <= max; v += max > 40 ? 20 : 10) { s.append(svgEl('line', {x1:L, x2:W - R, y1:Y(v), y2:Y(v), stroke:'#dbe2ec'})); text(L - 6, Y(v) + 5, v, {'text-anchor':'end'}); }
-  (narrow ? [1980, 1995, 2010, 2026] : [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2026]).forEach(y => text(X(y), H - 6, y, {'text-anchor':'middle'}));
+  text(L - 6, Y(max) - 12, 'Years waited', {'text-anchor':'start', x:0});
+  (narrow ? [1980, 1995, 2010, 2026] : [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2026]).forEach(y => text(X(y), H - 26, y, {'text-anchor':'middle'}));
+  text((L + W - R) / 2, H - 4, 'Year of the IPO', {'text-anchor':'middle'});
   const ends = [];
   COUNTRIES.forEach(c => {
     const g = svgEl('g', chosen && chosen !== c.id ? {opacity:.25} : {}), run = (a, b, more) => {
       let d = '', pen = false; for (let y = a; y <= b; y++) { const v = at(c, y); if (v) { d += (pen ? 'L' : 'M') + X(y).toFixed(1) + ' ' + Y(v[0]).toFixed(1); pen = true; } else pen = false; }
       if (d) g.append(svgEl('path', {d, fill:'none', stroke:`var(--${c.id})`, 'stroke-width':chosen === c.id ? 3.5 : 2.5, 'stroke-linejoin':'round', 'stroke-linecap':'round', ...more})); };
-    if (c.id === 'cn') { run(c.start, 2001, {'stroke-dasharray':'2 7'}); run(2001, 2026); } else run(c.start, 2026);
+    if (c.id === 'cn') { run(c.start, 2001, {'stroke-dasharray':'2 7'}); run(2001, 2026);
+      for (let y = c.start; y < 2001; y++) { const v = at(c, y); if (v) { text(X(y) - 8, Y(v[0]) + 5, 'not reliable', {'text-anchor':'end', style:'fill:var(--cn);font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:4px'}); break; } } } else run(c.start, 2026);
     s.append(g);
     for (let y = 2026; y >= c.start; y--) { const v = at(c, y); if (v) { ends.push({c, y, v:v[0], p:Y(v[0])}); break; } }
   });
@@ -533,12 +544,12 @@ function lines() {
 }
 function mark() { // move the dot to a year
   const x = plot.X(year); plot.rule.setAttribute('x1', x); plot.rule.setAttribute('x2', x);
-  const r = $('readout'); r.textContent = ''; r.append(el('b', '', year));
+  const r = $('readout'); r.textContent = ''; r.append(el('b', '', 'IPOs in ' + year));
   COUNTRIES.forEach((c, i) => {
     const v = at(c, year), d = plot.dots[i]; d.style.display = v ? '' : 'none';
     if (v) { d.setAttribute('cx', x); d.setAttribute('cy', plot.Y(v[0])); }
     const k = el('span'), key = el('i', 'key ' + c.id); k.style.setProperty('--c', `var(--${c.id})`);
-    k.append(key, `${c.name} ${v ? whole(v[0]) + ' years' : 'too few'}`); r.append(k);
+    k.append(key, `${c.name} ${v ? whole(v[0]) + ' years' + (c.id === 'cn' && year < 2001 ? ' (not reliable)' : '') : year < c.start ? 'no data before ' + c.start : c.id === 'cn' && year > 2023 ? 'no data after 2023' : 'fewer than 20 companies'}`); r.append(k);
   });
   const i = $('y'); i.value = year; i.setAttribute('aria-valuetext', r.textContent);
   i.style.setProperty('--p', `calc(13px + (100% - 26px) * ${(year - 1975) / 51})`); i.style.setProperty('--c1', '#5cc4ff'); i.style.setProperty('--c2', '#7a2390');
@@ -565,7 +576,7 @@ function sectors() {
   list.sort((a, b) => key(a) - key(b));
   const max = Math.ceil(Math.max(20, ...list.flatMap(o => o.v.map(v => v ? v.mid : 0))) / 10) * 10;
   const head = el('div', 'srow head'), hp = el('div', 'plot'); for (let v = 0; v <= max; v += max > 40 ? 20 : 10) { const t = el('span', '', v); t.style.left = v / max * 100 + '%'; hp.append(t); }
-  head.append(el('span', 'nm', 'Sector'), hp, ...COUNTRIES.map(c => { const v = el('span', 'v', c.name); v.style.setProperty('--c', `var(--${c.id})`); return v; })); host.append(head);
+  head.append(el('span', 'nm', 'Median years to IPO'), hp, ...COUNTRIES.map(c => { const v = el('span', 'v', c.name); v.style.setProperty('--c', `var(--${c.id})`); return v; })); host.append(head);
   list.forEach(o => {
     const b = el('button', 'srow' + (o.f === sector ? ' on' : '')), p = el('span', 'plot'); b.type = 'button'; b.dataset.f = o.f; b.setAttribute('aria-pressed', o.f === sector); p.setAttribute('aria-hidden', 'true');
     const vals = o.v.filter(Boolean).map(v => v.mid);
