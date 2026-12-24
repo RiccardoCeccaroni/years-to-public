@@ -1,5 +1,5 @@
 """Totals for the glass page. Reads the company table, writes data.js. Cells under 20 companies are left out."""
-import pandas as pd, json, itertools
+import pandas as pd, json, itertools, math
 import sys
 SOURCE = sys.argv[1]  # company table, not in this repository
 a = pd.read_csv(SOURCE, low_memory=False)
@@ -24,7 +24,9 @@ for name, c, start in C:
             g = pick(w, f).age
             if len(g) < MIN: continue
             # share public after 0..50 years, in whole percent, one character each (see char)
-            s = "".join(char(round(float((g <= t).mean()) * 100)) for t in range(51))
+            s = "".join(char(math.floor(float((g <= t).mean()) * 100 + .5)) for t in range(51))
+            # then the share in each age group: 0-4, 5-9 ... 45-49, 50 or more
+            s += "".join(char(math.floor(float(((g >= t) & ((g < t + 5) | (t == 50))).mean()) * 100 + .5)) for t in range(0, 51, 5))
             out["cells"][f"{c}{i}-{j}.{f}"] = [len(g), float(g.quantile(.25)), float(g.median()), float(g.quantile(.75)), s]
     for f in range(len(FILTERS)):  # window centred on each year: three years, or five for one sector (fewer companies)
         g = pick(x, f); r = []; k = 2 if f > 1 else 1
