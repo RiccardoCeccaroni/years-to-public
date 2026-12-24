@@ -38,3 +38,17 @@ print(len(t), len(out["cells"]))
 for k in ("us5-10.0", "cn5-10.0", "jp5-10.0", "us5-10.1", "us0-10.0", "us4-5.0", "us3-4.1"): print(k, out["cells"][k][:4])
 
 for c, st in (("us", 1975), ("cn", 1990), ("jp", 1980)): print(c, [(st + i, v[0]) for i, v in enumerate(out["yearly"][c + ".0"]) if v and i % 3 == 0])
+
+# totals.csv: the same totals as a table, one row per country, period and sector
+import csv, os
+def share5(s): v = s[5]; o = ord(v); return 57 if v == "!" else o - 35 if o < 192 else o - 100
+LAST = {"cn": 2023}
+os.makedirs("data", exist_ok=True)
+with open("data/totals.csv", "w", newline="") as h:
+    w = csv.writer(h)
+    w.writerow(["country", "ipo_years", "sector", "companies", "lower_quarter", "median_years", "upper_quarter", "percent_public_within_5_years"])
+    for name, c, start in C:
+        for i, j in [(k, k + 1) for k in range(len(EDGES) - 1)] + [(5, 10)]:
+            for f, label in enumerate(FILTERS):
+                v = out["cells"].get(f"{c}{i}-{j}.{f}")
+                if v: w.writerow([name, f"{EDGES[i]}-{min(EDGES[j] - 1, LAST.get(c, 9999))}", label, *v[:4], share5(v[4])])
