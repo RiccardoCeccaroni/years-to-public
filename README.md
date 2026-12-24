@@ -14,13 +14,38 @@ For IPOs since 2001, the typical (median) company analyzed waited:
 | China (mainland, until 2023) | 14 | 2,817 |
 | Japan | 16 | 1,509 |
 
+## Redo it from scratch
+
+```
+pip install pandas openpyxl
+python rebuild.py
+```
+
+It takes about a minute. It builds the table of companies, one row each with founding year, IPO year and sector, in `build/companies.csv`. Then it computes every number again and tells you if they match the page.
+
+Three sources do not clearly allow others to republish their files, so they are not in this repository. The script downloads them for you (about 70 MB):
+
+| Source | Used for | Why it is not copied here |
+|---|---|---|
+| Field-Ritter file, University of Florida | US names and dates | Asks for credit, says nothing about republishing |
+| CNINFO company profiles, from a [copy on GitHub](https://github.com/Yuis1/LLM4Stock) | Chinese listing and registration dates | The copy has no licence |
+| 10jqka company pages, from a [copy on GitHub](https://github.com/lemonhu/stock-knowledge-graph) | The same, for older companies | 10jqka does not allow redistribution |
+
+If one of these links stops working, get the file elsewhere, put it in `build/` with the name used in `rebuild.py`, and run the script again. If a file has been updated since December 2026, the script says so and the numbers can move a little.
+
 ## What is here
 
+- `rebuild.py`: downloads the sources and rebuilds everything.
+- `make_data.py`: how the totals are computed from the table of companies.
 - `index.html`: the whole page in one file. Download it and open it in a browser.
 - `data/totals.csv`: the totals by country, period and sector.
-- `make_data.py`: how the totals are computed from the table of companies.
+- `data/japan.csv`: the Japanese companies, with dates and sources, except 18 that listed in the US and come from the US file.
+- `data/china.csv`: the Chinese companies, with sector and source, and the founding year when it does not come from CNINFO or 10jqka.
+- `data/us_labels.csv`: for each row of the US file, the country, the sector, and why it was left out if it was. The `key` is a code made from the row, so the file contains no US company names or dates.
+- `raw/`: the Japanese and Chinese Wikipedia pages and the Wikidata list as they were downloaded in December 2026.
+- `how_the_data_was_collected/`: the rules and the scripts used to find the dates. Some founding years were read by hand from the source, so this part is there to be checked, not run in one go.
 
-The table of companies is not included, because the sources do not clearly allow republishing it. Results based on fewer than 20 companies are left out.
+Results based on fewer than 20 companies are left out of the totals.
 
 ## Limits
 
@@ -34,5 +59,11 @@ The table of companies is not included, because the sources do not clearly allow
 ## Sources
 
 US: Field-Ritter dataset of company founding dates, as used in Field and Karpoff (2002), Journal of Finance 57(5), and Loughran and Ritter (2004), Financial Management 33(3), from the website of Jay Ritter, University of Florida. China and Japan: Wikidata, Wikipedia, FinanceDatabase and public listings data (for China: CNINFO, 10jqka). Map outlines: Natural Earth.
+
+## Licences of the data
+
+- `data/japan.csv`, `raw/japan_wikipedia_pages.jsonl.gz` and `raw/china_wikipedia_pages.jsonl.gz` come from Wikipedia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page titles are in the files, and the authors are in the history of each page. In `japan.csv` the text was shortened to dates and short quotes.
+- `raw/wikidata_listed_companies.csv.gz` comes from Wikidata: CC0.
+- Many founding years in `data/china.csv` and many sectors come from company descriptions in [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase), MIT licence, copyright Jeroen Bouma. Three Japanese companies listed in Hong Kong come from [urop-hk-ipo](https://github.com/GZ-November/urop-hk-ipo), MIT licence, copyright 2026 UROP HK IPO Research Team.
 
 AI tools were used to collect the data and build the page.
