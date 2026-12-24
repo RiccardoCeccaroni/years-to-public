@@ -216,7 +216,7 @@ button.srow:hover{background:#f3f7fd}
   <div class="light" aria-hidden="true"></div>
   <div class="wrap">
     <h1>Since 2001, US companies go public the youngest</h1>
-    <p class="say" id="say">One glass layer is one year from founding to IPO. The typical US company waited 10 years, against 14 in China and 16 in Japan, for IPOs since 2001.</p>
+    <p class="say" id="say">One glass layer is one year from founding to IPO. The typical US company waited 10 years, against 14 in China and 16 in Japan, for IPOs since 2001. Only companies that did go public are analyzed; most never do.</p>
     <div class="filters">
       <div class="pick" id="pick" role="group" aria-label="Country"></div>
       <div class="sector"><label class="hidden" for="sector">Sector</label><select id="sector"></select></div>
@@ -271,7 +271,7 @@ button.srow:hover{background:#f3f7fd}
   <div class="wrap">
     <h2 id="h-time">Without healthcare, the US wait has grown since 2001</h2>
     <p class="lead">Healthcare companies go public young: 7 years is typical since 2001. With them, the US wait stays at 10 years. Without them it goes from 11 to 12 to 13.</p>
-    <div class="keys" aria-hidden="true"><span><i></i>Typical wait, all US companies</span><span><i class="top"></i>Years added when healthcare is left out</span></div>
+    <div class="keys" aria-hidden="true"><span><i></i>Typical wait, all US companies analyzed</span><span><i class="top"></i>Years added when healthcare is left out</span></div>
     <ul class="eras" id="eras"></ul>
   </div>
 </section>
@@ -281,7 +281,7 @@ button.srow:hover{background:#f3f7fd}
     <h2>How to read this</h2>
     <div>
       <p><strong>Founded</strong> means when the business started. <strong>Going public</strong> means an IPO; SPACs and funds are left out. The <strong>typical wait</strong> is the median: about half the companies took less time, half took more.</p>
-      <p><strong>The shares</strong> are of companies that did go public. They do not show the chance that a new company will.</p>
+      <p><strong>The shares</strong> are of the companies analyzed, which all went public. Most companies never do. The shares do not show the chance that a new company will.</p>
       <p><strong>The maps</strong> have simplified outlines and keep true area proportions. Japan is drawn at three times the map scale of the US and China, so that the stacks are similar in size. The US is shown without Alaska and Hawaii, and small islands are left out. Only the number of layers carries data; size, colour and shadow do not.</p>
       <p><strong>Only three countries</strong> have good enough data. Most countries are missing. China here means mainland China.</p>
       <p><strong>The filters</strong> use periods of about five years. A result based on fewer than 20 companies is not shown. The US starts in 1975, Japan in 1980 and China in 1992, because earlier records are too thin. China’s records end in 2023.</p>
@@ -420,14 +420,14 @@ function show() { // everything that depends on the years after founding
   COUNTRIES.forEach(c => {
     c.num.textContent = c.cell ? c.cell.share[n] : '–'; c.unit.hidden = !c.cell;
     c.fill.style.width = (c.cell ? c.cell.share[n] : 0) + '%';
-    c.count.textContent = c.cell ? `of ${fmt(c.cell.n)} companies` : 'Fewer than 20 companies';
+    c.count.textContent = c.cell ? `of ${fmt(c.cell.n)} analyzed` : 'Fewer than 20 companies';
     if (c.tagText) c.tagText.textContent = c.wait ? c.wait + (c.wait === 1 ? ' year' : ' years') : 'Too few';
   });
   const note = $('note'); note.textContent = '';
-  if (one && one.cell) note.append(el('b', '', `${one.cell.share[n]}% of these ${one.of} companies were public within ${t} of being founded.`),
+  if (one && one.cell) note.append(el('b', '', `${one.cell.share[n]}% of the ${one.of} companies analyzed were public within ${t} of being founded.`),
     n < one.wait ? ` ${n} of ${one.wait} layers are lit.` : ` All ${one.wait} layers are lit: that is the typical wait, when about half are public.`);
   else if (one) note.append(el('b', '', `Fewer than 20 ${one.of} companies match these filters, so nothing is shown.`));
-  else note.append(el('b', '', 'Large numbers: the share of companies that had gone public by then, out of all that did.'), ' Move the dot to light one layer per year, or choose a country for its details.');
+  else note.append(el('b', '', 'Large numbers: the share of the companies analyzed that had gone public by then. All of them did in the end.'), ' Move the dot to light one layer per year, or choose a country for its details.');
   const known = COUNTRIES.filter(c => c.cell && (!one || one === c)).map(c => [c, DATA.known[`${c.id}${from}-${to}`]]).filter(k => k[1] < 85);
   if (sector > 1 && known.length) note.append(' ' + known.map(([c, k]) => `The sector is known for only ${k}% of ${c.of} companies in these years.`).join(' '));
   if (from < 5 && COUNTRIES[1].cell && (!one || one.id === 'cn')) note.append(' China’s founding dates before 2001 are often re-registrations, so its figure here is too low.');
@@ -441,7 +441,7 @@ function refresh() { // everything that depends on the filters or the country
   $('span').style.left = `calc(13px + (100% - 26px) * ${from / 10})`; $('span').style.width = `calc((100% - 26px) * ${(to - from) / 10})`;
   const plain = sector === 0 && from === 5 && to === 10;
   $('reset').hidden = plain;
-  $('say').textContent = plain ? 'One glass layer is one year from founding to IPO. The typical US company waited 10 years, against 14 in China and 16 in Japan, for IPOs since 2001.'
+  $('say').textContent = plain ? 'One glass layer is one year from founding to IPO. The typical US company waited 10 years, against 14 in China and 16 in Japan, for IPOs since 2001. Only companies that did go public are analyzed; most never do.'
     : `Now showing ${what()} with an IPO in ${spanName()}. One glass layer is one year from founding to IPO.`;
   document.querySelectorAll('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === (chosen || '')));
   $('cap').textContent = `Typical wait from founding to IPO, ${what()}, IPOs ${spanName()}`;
@@ -482,7 +482,7 @@ function detail() {
   if (!c.cell) { box.append(about); return; }
   const d = c.cell, left = el('div'), dl = el('dl', 'facts'), right = el('div');
   const rank = DATA.filters.map((name, f) => ({name, f, d:f > 1 && cell(c, f)})).filter(o => o.d).sort((a, b) => a.d.mid - b.d.mid);
-  const rows = [['Companies', fmt(d.n)], ['Typical wait', c.wait + ' years'], ['Middle half of companies', `${whole(d.low)} to ${whole(d.high)} years`],
+  const rows = [['Companies analyzed', fmt(d.n)], ['Typical wait', c.wait + ' years'], ['Middle half of companies', `${whole(d.low)} to ${whole(d.high)} years`],
     ['Public within 5 years', d.share[5] + '%'], ['Took more than 30 years', 100 - d.share[30] + '%']];
   if (sector === 0 && rank.length > 2) { const a = rank[0], z = rank[rank.length - 1];
     rows.push(['Youngest sector', `${a.name}, ${whole(a.d.mid)} years`], ['Oldest sector', `${z.name}, ${whole(z.d.mid)} years`]); }

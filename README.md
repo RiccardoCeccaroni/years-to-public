@@ -6,9 +6,9 @@ How many years does a company take from its founding to its IPO? This page answe
 
 ## Short answer
 
-For IPOs since 2001, the typical (median) company waited:
+For IPOs since 2001, the typical (median) company analyzed waited:
 
-| Country | Years | Companies |
+| Country | Years | Companies analyzed |
 |---|---|---|
 | United States | 10 | 2,764 |
 | China (mainland, until 2023) | 14 | 2,817 |
@@ -24,6 +24,7 @@ The table of companies is not included, because the sources do not clearly allow
 
 ## Limits
 
+- Only companies that did go public are analyzed. Most companies never do, so the numbers say how long the wait was, not how likely an IPO is.
 - Founded means when the business started. Only IPOs count: no SPACs, no funds.
 - Japan covers about 62% of its IPOs since 2001 and misses young firms. A published figure is 13.8 years.
 - Many Chinese founding dates are legal registrations, so the real wait is probably longer. Before 2001 they are not reliable.
